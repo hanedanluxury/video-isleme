@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><body style="font:16px sans-serif">Dosya aktarılıyor…<script>
+const f = new URLSearchParams(location.search).get('f');
+fetch('/' + encodeURIComponent(f)).then(r => r.blob()).then(b => {
+  if (!window.opener) { document.body.textContent = 'opener yok'; return; }
+  window.opener.postMessage({tur: 'reels-dosya', ad: f, blob: b}, 'https://www.instagram.com');
+  document.body.textContent = 'Gönderildi: ' + f + ' (' + b.size + ' bayt)';
+  setTimeout(() => window.close(), 1500);
+}).catch(e => document.body.textContent = 'hata ' + e);
+</script>

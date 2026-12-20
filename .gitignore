@@ -1,0 +1,18 @@
+# Yalnız video işleme kodu depoya girer
+is/
+giris/
+cikti/
+loglar/
+_isci/
+.venv/
+node_modules/
+__pycache__/
+*.kilit
+kuyruk.json
+kota.json
+ayarlar.yerel.json
+.env*
+telegram/
+sunucu/
+reels/*/
+!reels/scripts/

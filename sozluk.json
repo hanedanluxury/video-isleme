@@ -1,0 +1,37 @@
+{
+ "aciklama": "Risale-i Nur terim sözlüğü (claude-ai-talimat.md + CLAUDE.md). 'zorunlu': true olanlar ceviri aşamasında otomatik denetlenir.",
+ "terimler": [
+  {"tr": "Allah", "es": "Dios", "zorunlu": true},
+  {"tr": "alemlerin Rabbi", "es": "el Señor de los mundos"},
+  {"tr": "Rab / Rabbimiz", "es": "el Señor / nuestro Señor"},
+  {"tr": "ahiret", "es": "el más allá (\"su vida en el más allá\"; asla \"su el más allá\")"},
+  {"tr": "dünya (ahiretin karşıtı)", "es": "este mundo / la vida mundana"},
+  {"tr": "tefekkür", "es": "reflexión"},
+  {"tr": "tesadüf", "es": "casualidad / azar"},
+  {"tr": "kör tabiat", "es": "naturaleza ciega"},
+  {"tr": "sonsuz ilim sahibi", "es": "el Omnisciente"},
+  {"tr": "Kur'an", "es": "el Corán"},
+  {"tr": "ayet / sure", "es": "aleya / sura — künye: (Sura Al-Qamar, aleya 49)"},
+  {"tr": "Peygamber Efendimiz (asm)", "es": "el Profeta (la paz sea con él)"},
+  {"tr": "iman / iman-ı tahkikî", "es": "la fe / la fe verificada"},
+  {"tr": "tevhid", "es": "la unicidad divina (tawhid)"},
+  {"tr": "haşir", "es": "la resurrección"},
+  {"tr": "nübüvvet", "es": "la profecía"},
+  {"tr": "nefs", "es": "el ego (nafs)"},
+  {"tr": "kâinat", "es": "el universo"},
+  {"tr": "Sâni-i Zülcelal", "es": "el Hacedor Glorioso"},
+  {"tr": "şefkat", "es": "compasión"},
+  {"tr": "cehennem / cennet", "es": "el infierno / el paraíso"},
+  {"tr": "Risale-i Nur", "es": "la Colección Risale-i Nur"},
+  {"tr": "Sözler / Mektubat / Lem'alar / Şuâlar", "es": "Las Palabras / Las Cartas / Los Destellos / Los Rayos"},
+  {"tr": "Bediüzzaman Said Nursi", "es": "(çevrilmez, aynen kalır)"}
+ ],
+ "uslup": [
+  "Meksika İspanyolcası, 'tú' hitabı; sade, saygılı.",
+  "Kelime kelime değil, anlamca çevir; konuşma dilindeki devrik/eksik cümleleri anlamına göre tamamla. Hiçbir Türkçe kelime çevrilmeden kalmasın.",
+  "Kişi adları ve unvanlar çevrilmez (Doç. Dr. Ahmet Kavlak, Prof. Dr. Adem Tatlı).",
+  "Her İspanyolca cümle aynı numaralı Türkçe cümlenin söylediğini taşısın: seslendirme o Türkçe cümlenin başladığı anda başlar (görüntüyle uyum).",
+  "Metne yönerge, parantez içi açıklama, emoji YAZMA: metin olduğu gibi sesli okunur.",
+  "Rakam yerine sayıyı yazıyla yazmak okunuşu düzeltir (ör. 'doscientos'); kısaltma kullanma."
+ ]
+}

@@ -1,0 +1,22 @@
+{
+  "name": "video-ceviri-montaj",
+  "version": "1.0.0",
+  "description": "Video Çeviri — Remotion montaj (temiz görüntü + ayrılmış müzik + İspanyolca ses + altyazı)",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@remotion/cli": "4.0.443",
+    "@remotion/media": "4.0.443",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "remotion": "4.0.443"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.7",
+    "typescript": "5.9.3"
+  },
+  "scripts": {
+    "studio": "remotion studio",
+    "tip": "tsc"
+  }
+}

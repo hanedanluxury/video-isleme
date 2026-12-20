@@ -1,0 +1,74 @@
+{
+ "giris_klasoru": "C:\\Users\\ASUS\\Desktop\\İspanyolca\\İspanyolca-çevrilecek",
+ "cikti_klasoru": "C:\\Users\\ASUS\\Desktop\\İspanyolca\\Türkçe- Çevrilen",
+ "kaynak_kanal": "https://www.youtube.com/@ZAFERGÂH-1/shorts",
+ "gunluk_adet": 8,
+ "azami_deneme": 3,
+ "muzik": {
+  "hedef_rms": 0.15,
+  "en_dusuk_rms": 0.003,
+  "konusma_seviye": 0.1,
+  "ara_seviye": 0.24
+ },
+ "whisper": {
+  "tr_model": "large-v3-turbo",
+  "kontrol_model": "small",
+  "es_model": "small",
+  "bolme_sessizligi": 0.8,
+  "tr_ipucu": "Risale-i Nur, Bediüzzaman Said Nursi, Allah, tefekkür, kâinat."
+ },
+ "temizle": {
+  "pencere": 4,
+  "sabit_oran": 0.5,
+  "azami_harf": 0.03,
+  "satir_payi": 15,
+  "en_az_piksel": 150,
+  "genisletme": 3,
+  "jpeg_kalite": 92,
+  "satir_genisleme": 0.8
+ },
+ "ceviri": {
+  "saglayici": "claude",
+  "turkce_harf_izinli": [
+   "Tatlı",
+   "ZAFERGÂH"
+  ]
+ },
+ "gemini": {
+  "model": "gemini-3.8-flash-tts",
+  "ses": "Charon",
+  "dil": "es-MX",
+  "gunluk_kota": 10,
+  "hedef_rms": 0.1,
+  "env": "C:\\Users\\ASUS\\Desktop\\Projeler\\Video Üretme\\.env"
+ },
+ "seslendirme": {
+  "karakter_hizi": 17,
+  "azami_hiz": 1.3,
+  "cumle_arasi": 0.15,
+  "azami_kayma": 1.5,
+  "bitis_payi": 0.6
+ },
+ "altyazi": {
+  "azami_karakter": 48,
+  "son_bekleme": 0.4
+ },
+ "montaj": {
+  "crf": 23,
+  "azami_bitrate": "3500k",
+  "tampon": "7000k",
+  "ses_bitrate": "160k",
+  "zaman_asimi_dk": 40
+ },
+ "kontrol": {
+  "gorsel_onay": true,
+  "en_az_dil": 0.8,
+  "en_az_ortusme": 0.9,
+  "en_cok_kirpilan": 50,
+  "en_cok_ton_orani": 1.1
+ },
+ "kesif": {
+  "bekleyen_en_az": 4,
+  "eklenecek": 6
+ }
+}
