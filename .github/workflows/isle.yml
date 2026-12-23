@@ -7,6 +7,7 @@ on:
       id: {description: "video id", required: true}
       etiket: {description: "paketin release etiketi", required: true}
       arg: {description: "hat.py calistir ek seçenekleri", required: false, default: ""}
+      reels: {description: "1 = teslim + reels (reels/scripts/reels_isle.py)", required: false, default: ""}
 permissions:
   contents: read
 concurrency: {group: isle, cancel-in-progress: false}
@@ -38,10 +39,12 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GH_TOKEN: ${{ github.token }}
       - name: Hat
-        run: python -I hat.py calistir --id "${{ inputs.id }}" ${{ inputs.arg }} || true
+        run: |
+          if [ "${{ inputs.reels }}" = "1" ]; then python -I reels/scripts/reels_isle.py "${{ inputs.id }}" || true
+          else python -I hat.py calistir --id "${{ inputs.id }}" ${{ inputs.arg }} || true; fi
       - name: Sonucu paketle
         run: |
           rm -f .env-gemini
-          tar czf geri.tgz --exclude="is/${{ inputs.id }}/_remotion" "is/${{ inputs.id }}" kuyruk.json kota.json loglar cikti $(test -d telegram/giden && echo telegram/giden)
+          tar czf geri.tgz --exclude="reels/*/temiz.mp4" --exclude="is/${{ inputs.id }}/_remotion" "is/${{ inputs.id }}" kuyruk.json kota.json loglar cikti $(test -d telegram/giden && echo telegram/giden) $(test -d "reels/${{ inputs.id }}" && echo "reels/${{ inputs.id }}") $(test -d reels/ses_kontrol && echo reels/ses_kontrol)
       - uses: actions/upload-artifact@v4
         with: {name: geri, path: geri.tgz, retention-days: 1}

@@ -7,8 +7,12 @@ KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REELS = r'C:\Users\ASUS\Desktop\İspanyolca\Reels'
 CIKTI = os.path.join(KOK, 'reels', 'ses_kontrol'); os.makedirs(CIKTI, exist_ok=True)
 MODELLER = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-2.5-flash']  # günlük ücretsiz kota bitince sıradaki
-KEY = [l.split('=', 1)[1].strip().strip('"') for l in open(r'C:\Users\ASUS\Desktop\Projeler\Video Üretme\.env', encoding='utf-8')
-       if l.startswith('GEMINI_API_KEY')][0]
+def _anahtar():  # sırayla: ortam değişkeni (GitHub Actions) · proje .env-gemini (sunucu/Colab) · laptoptaki .env
+    if os.environ.get('GEMINI_API_KEY'): return os.environ['GEMINI_API_KEY']
+    for yol in (os.path.join(KOK, '.env-gemini'), r'C:\Users\ASUS\Desktop\Projeler\Video Üretme\.env'):
+        if os.path.exists(yol):
+            return [l.split('=', 1)[1].strip().strip('"') for l in open(yol, encoding='utf-8') if l.startswith('GEMINI_API_KEY')][0]
+KEY = _anahtar()
 ISTEM = """You are an audio quality inspector. This is the soundtrack of a short video. The intended content is:
 a single male narrator speaking Mexican Spanish, plus optional quiet background music or ambience.
 Listen to the WHOLE file carefully and report problems:

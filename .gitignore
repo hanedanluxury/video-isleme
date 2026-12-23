@@ -16,3 +16,4 @@ telegram/
 sunucu/
 reels/*/
 !reels/scripts/
+!reels/fonts/
