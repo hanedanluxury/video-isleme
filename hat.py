@@ -203,7 +203,13 @@ def video_isle(v: Video, son: str | None = None, zorla: set[str] = frozenset()) 
                                    "sure_sn": round(time.time() - t0, 1), "zaman": simdi(), "not": not_}
         v.kaydet()
         log(f"  ✓  {ad} ({time.time() - t0:.0f} sn) {not_}")
-        if ad == "teslim":
+        # aynı montaj çıktısı yeniden teslim edilince (ör. GitHub'da reels için teslim tekrar çalışır) ✅ ikinci kez gitmesin (2026-12-23)
+        montaj_izi = v.asama("montaj").get("cikti_izi")
+        if ad == "teslim" and montaj_izi and v.durum.get("bildirilen_montaj") == montaj_izi:
+            pass
+        elif ad == "teslim":
+            v.durum["bildirilen_montaj"] = montaj_izi
+            v.kaydet()
             bildir(f"✅ Video hazır: {Path((oku_json(v.yol('teslim.json')) or {}).get('dosya') or v.id).name} ({v.id}). Sırada reels ve Instagram planlaması.", video_id=v.id,
                    yanit_mesaj_id=v.kayit.get("telegram_mesaj_id"))
         if ad == son:
