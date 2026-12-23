@@ -5,6 +5,8 @@
 - konusma.wav: müziksiz Türkçe konuşma — Whisper transkripti bunu kullanır (daha doğru).
 - muzik_ayir.json: kullan (bool), neden, seviyeler. Müzikte Whisper ≥3 net kelime duyarsa ya da videoda müzik
   yoksa kullan=false → montajda müzik konmaz. Bu bir HATA değildir.
+- Elle kapatma: kuyruk kaydına "muzik": false, "muzik_not": "<neden>" (ayrılan müzik cızırtılı/gürültü artığıysa — Gemini
+  ses kontrolü müzik izinde "noise" der, konuşma izi temizdir). Aşama kendiliğinden yeniden çalışır.
 """
 from __future__ import annotations
 
@@ -83,6 +85,8 @@ def calistir(v: Video) -> str:
         bilgi.update(kazanc=round(k, 2), son_rms=round(rms(y), 4), tepe=round(float(np.abs(y).max()), 3))
     wav_yaz(v.yol("muzik.wav"), y, hiz)
 
+    if v.kayit.get("muzik") is False:   # elle kapatma: kuyruk kaydında "muzik": false (+ "muzik_not")
+        bilgi.update(kullan=False, neden="elle kapatıldı: " + str(v.kayit.get("muzik_not", "")))
     if bilgi["kullan"]:
         kelimeler = _konusma_sizintisi(v.yol("muzik.wav"), v.ayar["whisper"]["kontrol_model"])
         bilgi["muzikte_duyulan"] = kelimeler
@@ -91,6 +95,11 @@ def calistir(v: Video) -> str:
     yaz_json(v.yol("muzik_ayir.json"), bilgi)
     return (f"müzik kullanılacak (ham RMS {ham_rms:.4f} → {bilgi.get('son_rms')}, müzikte 0 net kelime)"
             if bilgi["kullan"] else f"müzik KULLANILMAYACAK: {bilgi['neden']}")
+
+
+def ek_iz(v: Video) -> str:
+    """Kuyrukta "muzik": false yazılınca aşama yeniden çalışsın (2026-12-23, hmR: ayrılan 'müzik' gürültü artığıydı)."""
+    return "muzik_kapali" if v.kayit.get("muzik") is False else ""
 
 
 def dogrula(v: Video) -> None:
