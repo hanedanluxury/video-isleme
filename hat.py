@@ -417,6 +417,13 @@ def main() -> None:
     s.add_argument("asama", nargs="?", choices=[m.AD for m in SIRA])
     a = p.parse_args()
 
+    # 2026-12-23: asıl kuyruk SUNUCUDA (sunucu/yonetici.py). Bu dosya duran makinede (laptop) yeni video seçen komutlar çalışmaz;
+    # yoksa aynı videolar iki yerde işlenir ve Gemini kotası iki sayaçla aşılır. Tek video için `calistir --id` serbest.
+    if (Path(__file__).resolve().parent / "sunucu_asil.txt").exists() and \
+            (a.komut in ("kesif", "klasor") or (a.komut == "calistir" and not a.id)):
+        sys.exit("⛔ Asıl kuyruk artık sunucuda (sunucu_asil.txt). Günlük iş için gunluk-gorev.md'ye bak: "
+                 "ssh videoceviri@45.81.115.169 'cd ~/vc && .venv/bin/python -I hat.py durum'")
+
     ayar = ayarlar()
     if a.komut == "durum":
         durum_yaz(ayar, a.id)
