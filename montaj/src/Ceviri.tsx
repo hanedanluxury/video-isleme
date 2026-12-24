@@ -162,7 +162,7 @@ export const Ceviri: React.FC<Kurgu> = (k) => {
             </Sequence>
           ))
         : null}
-      {k.altyazilar.map((a, i) => (
+      {(k.altyaziGizle ? [] : k.altyazilar).map((a, i) => (
         <Sequence key={`a${i}`} from={kare(a.bas)} durationInFrames={Math.max(1, kare(a.son) - kare(a.bas))}>
           <AltyaziKutusu a={a} k={k} />
         </Sequence>

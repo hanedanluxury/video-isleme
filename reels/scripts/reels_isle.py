@@ -14,7 +14,7 @@ Sıra (CLAUDE.md kuralı: temiz video TESLİMDEN ÖNCE, teslim yamaları siler):
 Sonuç: reels/<id>/reels.json {"reels", "onizleme", "boyut_mb", "ses": severity, "zaman"}.
 Gruba gönderim burada YAPILMAZ: Claude tabakaya baktıktan sonra sunucuda `sunucu/reels_gonder.py <id>`.
 """
-import json, os, subprocess, sys, time
+import json, os, shutil, subprocess, sys, time
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[2]
@@ -24,9 +24,9 @@ IS, RD = KOK / "is" / vid, KOK / "reels" / vid
 CK = KOK / "cikti" / "reels"
 
 
-def calis(*komut, **kw):
+def calis(*komut, cwd=KOK, **kw):
     t = time.time()
-    r = subprocess.run([str(k) for k in komut], cwd=KOK, capture_output=True, text=True, encoding="utf-8", errors="replace", **kw)
+    r = subprocess.run([str(k) for k in komut], cwd=cwd, capture_output=True, text=True, encoding="utf-8", errors="replace", **kw)
     print(f"[{round(time.time() - t)} sn] {' '.join(str(k) for k in komut)[:120]}\n{(r.stdout + r.stderr)[-1500:]}", flush=True)
     return r
 
@@ -36,18 +36,47 @@ def dur(neden):
     sys.exit(f"DUR: {neden}")
 
 
+def kapakli_temiz(hedef):
+    """Kapaklı videoda reels'in temiz videosu: Remotion'la kapaklar VAR, İspanyolca altyazı YOK (2026-12-24).
+    temiz_video.py kapağı hattın çıktısından kopyalıyor; bant şişikse (Y8hn 745-1358, wtiU 745-1920) ve kapak süresince altyazı
+    hiç kesilmiyorsa kapak hiç kopyalanmıyor ve Türkçe yazı reels'te kalıyordu."""
+    from asamalar.montaj import _bagla, MONTAJ
+    if not (IS / "yama").exists() and json.load(open(IS / "bant.json", encoding="utf-8")).get("bant"):
+        calis(*PY, "reels/scripts/temiz_video.py", vid, RD / "_yok.mp4", "--yama-uret")   # temizle'yi yeniden çalıştırır
+        (RD / "_yok.mp4").unlink(missing_ok=True)
+        calis(*PY, "deneme/gecis_duzelt.py", vid, "--yaz")
+    k = json.load(open(IS / "kurgu.json", encoding="utf-8"))
+    k.update(altyaziGizle=True, ses=None, muzik=None, sesHazir=False)
+    props = IS / "_kurgu_temiz.json"
+    json.dump(k, open(props, "w", encoding="utf-8"), ensure_ascii=False)
+    pub = IS / "_remotion_temiz"
+    shutil.rmtree(pub, ignore_errors=True)
+    for d in [k["video"]] + ([f"{k['yama']['dizin']}/{n}.jpg" for n in k["yama"]["kareler"]] if k.get("yama") else []):
+        _bagla(IS / d, pub / d)
+    for y in (MONTAJ / "yazitipi").glob("*.ttf"):
+        _bagla(y, pub / "yazitipi" / y.name)
+    calis(shutil.which("npx") or "npx", "remotion", "render", "src/index.ts", "Ceviri", hedef, f"--props={props}",
+          f"--public-dir={pub}", "--codec=h264", "--crf=14", "--muted", "--log=error", "--timeout=120000", cwd=MONTAJ)
+    shutil.rmtree(pub, ignore_errors=True)
+    props.unlink(missing_ok=True)
+
+
 RD.mkdir(parents=True, exist_ok=True)
 if not (RD / "ayar.json").exists():
     dur("reels/<id>/ayar.json yok (hook/kirp Claude yazar)")
 temiz = RD / "temiz.mp4"
+c_ = json.load(open(IS / "ceviri.json", encoding="utf-8"))
+KAPAKLI = bool(c_.get("kapaklar") or c_.get("kapak"))
+if KAPAKLI:
+    sys.path.insert(0, str(KOK))
 if not temiz.exists() and (IS / "yama").exists():
-    calis(*PY, "reels/scripts/temiz_video.py", vid, temiz)
+    kapakli_temiz(temiz) if KAPAKLI else calis(*PY, "reels/scripts/temiz_video.py", vid, temiz)
 calis(*PY, "hat.py", "calistir", "--id", vid)
 teslim = json.load(open(IS / "teslim.json", encoding="utf-8")) if (IS / "teslim.json").exists() else None
 if not teslim:
     dur("teslim olmadı (kontrol onaylı mı? hat.py durum)")
 if not temiz.exists():
-    calis(*PY, "reels/scripts/temiz_video.py", vid, temiz)
+    kapakli_temiz(temiz) if KAPAKLI else calis(*PY, "reels/scripts/temiz_video.py", vid, temiz)
 if not temiz.exists():
     dur("temiz video üretilemedi")
 

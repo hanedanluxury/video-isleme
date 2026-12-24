@@ -39,4 +39,5 @@ export type Kurgu = {
   yama: { dizin: string; kareler: number[] } | null; // temizlenmiş bant kareleri: <dizin>/<kare>.jpg
   muzikSeviye: { konusma: number; ara: number };
   kapaklar?: Kapak[];
+  altyaziGizle?: boolean; // reels için kapaklı ama altyazısız temiz video (reels_isle.py, 2026-12-24)
 };
