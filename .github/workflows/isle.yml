@@ -8,6 +8,7 @@ on:
       etiket: {description: "paketin release etiketi", required: true}
       arg: {description: "hat.py calistir ek seçenekleri", required: false, default: ""}
       reels: {description: "1 = teslim + reels (reels/scripts/reels_isle.py)", required: false, default: ""}
+      gecis: {description: "1 = hattan önce deneme/gecis_duzelt.py --yaz (sunucuda 2+ GB bellek ister)", required: false, default: ""}
 permissions:
   contents: read
 concurrency: {group: "isle-${{ inputs.id }}", cancel-in-progress: false}   # farklı videolar paralel (2026-12-24)
@@ -40,6 +41,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
       - name: Hat
         run: |
+          if [ "${{ inputs.gecis }}" = "1" ] && [ -d "is/${{ inputs.id }}/yama" ]; then python -I deneme/gecis_duzelt.py "${{ inputs.id }}" --yaz || true; fi
           if [ "${{ inputs.reels }}" = "1" ]; then python -I reels/scripts/reels_isle.py "${{ inputs.id }}" || true
           else python -I hat.py calistir --id "${{ inputs.id }}" ${{ inputs.arg }} || true; fi
       - name: Sonucu paketle
