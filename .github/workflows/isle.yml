@@ -10,7 +10,7 @@ on:
       reels: {description: "1 = teslim + reels (reels/scripts/reels_isle.py)", required: false, default: ""}
 permissions:
   contents: read
-concurrency: {group: isle, cancel-in-progress: false}
+concurrency: {group: "isle-${{ inputs.id }}", cancel-in-progress: false}   # farklı videolar paralel (2026-12-24)
 jobs:
   isle:
     runs-on: ubuntu-latest
