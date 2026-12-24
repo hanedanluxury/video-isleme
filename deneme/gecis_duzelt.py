@@ -45,5 +45,8 @@ if '--yaz' in sys.argv and duz:
     for k, n, _ in duz:
         shutil.copyfile(d / y['dizin'] / f'{n}.jpg', d / y['dizin'] / f'{k}.jpg')
     y['yama_izi'] = iz([d / y['dizin']])
+    # yama_izi yalnız ad+boyuta bakar: kopyalanan kare aynı boyutta olabilir → montaj "değişmedi" sanmasın (2026-12-24, h3il)
+    y.setdefault('gecis_duzeltmeleri', []).append({'zaman': __import__('time').strftime('%Y-%m-%d %H:%M:%S'),
+                                                   'kareler': [[k, n] for k, n, _ in duz]})
     json.dump(y, open(d / 'yama.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     print('yazıldı, yama_izi', y['yama_izi'])
