@@ -95,10 +95,24 @@ def yazi_maskesi(b: np.ndarray) -> np.ndarray:
     return (beyaz & koyu_yakin).astype(np.uint8)
 
 
+def renkli_maske(b: np.ndarray) -> np.ndarray:
+    """bant.json "renkli": true ise (elle, bant_elle.json): beyaza ek olarak SARI dolgulu, koyu kenarlı harfler
+    (2027-01-01 uipXJGtvu_k: vurgulu kelimeler sarıydı, beyaz maske onları bırakıyordu)."""
+    b16 = b.astype(np.int16)
+    B, G, R = b16[..., 0], b16[..., 1], b16[..., 2]
+    mn = b16.min(axis=2)
+    mx = b16.max(axis=2)
+    beyaz = (mn > 200) & ((mx - mn) < 35)
+    sari = (R > 200) & (G > 150) & (B < 120) & (R - B > 100)
+    koyu_yakin = cv2.dilate((mx < 90).astype(np.uint8), np.ones((7, 7), np.uint8)) > 0
+    return ((beyaz | sari) & koyu_yakin).astype(np.uint8)
+
+
 def calistir(v: Video) -> str:
-    maske = yazi_maskesi
     a = v.ayar["temizle"]
     bilgi = oku_json(v.yol("bant.json"))
+    renkli = bool(bilgi.get("renkli"))
+    maske = renkli_maske if renkli else yazi_maskesi
     bant, ar = bilgi["bant"], bilgi["araliklar"]
     yd = v.yol("yama")
     shutil.rmtree(yd, ignore_errors=True)
@@ -116,6 +130,7 @@ def calistir(v: Video) -> str:
     yd.mkdir()
     jpeg = [cv2.IMWRITE_JPEG_QUALITY, a["jpeg_kalite"]]
     cek = np.ones((5, 5), np.uint8)
+    kalin = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (27, 27))
     p = a["pencere"]
     yazilan: list[int] = []
 
@@ -128,7 +143,8 @@ def calistir(v: Video) -> str:
         if np.count_nonzero(sabit) < a["en_az_piksel"]:
             return
         m = np.zeros(b.shape[:2], np.uint8)
-        m[s1:s2] = cv2.dilate(sabit, cek, iterations=a["genisletme"])
+        # renkli: kalın siyah kenar da silinsin (yoksa yerinde koyu leke kalıyordu)
+        m[s1:s2] = cv2.dilate(sabit, kalin) if renkli else cv2.dilate(sabit, cek, iterations=a["genisletme"])
         if not cv2.imwrite(str(yd / f"{i}.jpg"), cv2.inpaint(b, m, 5, cv2.INPAINT_TELEA), jpeg):
             raise Hata(f"yama yazılamadı: kare {i}")
         yazilan.append(i)
@@ -160,7 +176,7 @@ def calistir(v: Video) -> str:
     if i == 0:
         raise Hata("video karesi okunamadı")
     yaz_json(v.yol("yama.json"), {"dizin": "yama", "kareler": yazilan, "kare_sayisi": i, "metinli": len(yazilan),
-                                  "satirlar": [y1 + s1, y1 + s2], "yama_izi": iz([yd]), "yontem": "kisa-sureli-sabit-yazi"})
+                                  "satirlar": [y1 + s1, y1 + s2], "yama_izi": iz([yd]), "yontem": "renkli" if renkli else "kisa-sureli-sabit-yazi"})
     return f"{i} kare · {len(yazilan)} karede yazı silindi · altyazı satırları y={y1 + s1}–{y1 + s2}"
 
 

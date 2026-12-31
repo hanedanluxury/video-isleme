@@ -54,9 +54,11 @@ def calistir(v: Video) -> str:
             dolgu = np.zeros((k.shape[0], 2 * w - k.shape[1], 3), np.uint8)
             parca += [np.hstack([et, k, dolgu]), np.full((8, 2 * w + 70, 3), 128, np.uint8)]
         cv2.imwrite(str(sd / f"seritler_{g // 10 + 1}.png"), np.vstack(parca))
-    yaz_json(v.yol("bant.json"), {
-        "bant": bant,
-        "araliklar": [{"no": i + 1, "bas": round(a["bas"], 3), "son": round(a["son"], 3)} for i, a in enumerate(ar)]})
+    bilgi = {"bant": bant,
+             "araliklar": [{"no": i + 1, "bas": round(a["bas"], 3), "son": round(a["son"], 3)} for i, a in enumerate(ar)]}
+    if elle and elle.get("renkli"):  # 2027-01-01 uipX: sarı vurgulu altyazı → temizle renkli maskeyle siler
+        bilgi["renkli"] = True
+    yaz_json(v.yol("bant.json"), bilgi)
     return f"bant {bant}{' (elle)' if elle else ''} · {len(ar)} altyazı aralığı · {len(list(sd.glob('*.png')))} şerit"
 
 
