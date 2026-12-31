@@ -72,7 +72,7 @@ def _izgara(v: Video, hedef) -> list[float]:
         for t in anlar:
             c.seek(int(max(0.0, t - 1) * 1e6))
             for f in c.decode(video=0):
-                if f.time >= t:
+                if f.time is not None and f.time >= t:  # pts'siz kare olabilir
                     kareler.append(f.to_image().resize((360, 640)))
                     break
     g = Image.new("RGB", (360 * 3, 640 * 2), "white")

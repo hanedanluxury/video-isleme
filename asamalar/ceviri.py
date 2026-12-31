@@ -117,7 +117,7 @@ def _ilk_kareler(v: Video) -> str:
         anlar, kareler = [0.3, 1.5, 3.0, 5.0], []
         with av.open(str(v.video_yolu())) as c:
             for f in c.decode(video=0):
-                if anlar and f.time >= anlar[0]:
+                if anlar and f.time is not None and f.time >= anlar[0]:  # bazı karelerde pts yok (ARP0j4CDneU)
                     kareler.append(f.to_image().resize((270, 480)))
                     anlar.pop(0)
                 if not anlar:
