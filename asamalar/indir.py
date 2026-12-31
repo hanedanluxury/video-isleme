@@ -28,7 +28,9 @@ SES_HLS = "ba[protocol^=m3u8]"
 
 
 def ek_iz(v: Video) -> str:
-    return v.kayit.get("url") or iz([v.kayit["dosya"]])
+    # klasör dosyası: yalnız ADI (2026-12-31) — GitHub işçisinde sunucunun giris/ dosyası yok; içerik izi orada "<yok>" verip
+    # bitmiş indir'i yeniden çalıştırıyor ve "dosya yok" ile düşüyordu (WhatsApp'tan gelen Hamdi videoları)
+    return v.kayit.get("url") or "dosya:" + Path(v.kayit["dosya"]).name
 
 
 def _ytdlp(*arg: str) -> str:

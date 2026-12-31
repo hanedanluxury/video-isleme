@@ -17,3 +17,8 @@ sunucu/
 reels/*/
 !reels/scripts/
 !reels/fonts/
+
+# sunucudaki Claude Code ayarları (izin listesi) depoya girmez
+.claude/
+gorsel_hazir/
+vecize_havuz/
