@@ -23,6 +23,12 @@ AYAR = ()
 SURUM = 1
 
 
+def ek_iz(v: Video) -> str:
+    """Elle verilen bant (is/<id>/bant_elle.json {"bant": [x1,y1,x2,y2]}) değişince aşama yeniden çalışsın."""
+    p = v.yol("bant_elle.json")
+    return p.read_text(encoding="utf-8").strip() if p.exists() else ""
+
+
 def calistir(v: Video) -> str:
     from altyazi_isle import araliklari_bul, bant_bul
 
@@ -30,7 +36,9 @@ def calistir(v: Video) -> str:
     sd = v.yol("seritler")
     shutil.rmtree(sd, ignore_errors=True)
     sd.mkdir()
-    bant = bant_bul(video)
+    elle = oku_json(v.yol("bant_elle.json")) if v.yol("bant_elle.json").exists() else None
+    # elle bant (2026-12-31, fil videosu: otomatik bulma beyaz/gri gövdeyi altyazı sandı) — Claude ilk_kareler.jpg'ye bakıp yazar
+    bant = [int(c) for c in elle["bant"]] if elle and isinstance(elle.get("bant"), list) and len(elle["bant"]) == 4 else bant_bul(video)
     ar = araliklari_bul(video, bant) if bant else []
     if not ar:
         yaz_json(v.yol("bant.json"), {"bant": None, "araliklar": []})
@@ -49,7 +57,7 @@ def calistir(v: Video) -> str:
     yaz_json(v.yol("bant.json"), {
         "bant": bant,
         "araliklar": [{"no": i + 1, "bas": round(a["bas"], 3), "son": round(a["son"], 3)} for i, a in enumerate(ar)]})
-    return f"bant {bant} · {len(ar)} altyazı aralığı · {len(list(sd.glob('*.png')))} şerit"
+    return f"bant {bant}{' (elle)' if elle else ''} · {len(ar)} altyazı aralığı · {len(list(sd.glob('*.png')))} şerit"
 
 
 def dogrula(v: Video) -> None:
