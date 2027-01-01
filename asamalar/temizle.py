@@ -108,11 +108,22 @@ def renkli_maske(b: np.ndarray) -> np.ndarray:
     return ((beyaz | sari) & koyu_yakin).astype(np.uint8)
 
 
+def tophat_maske(b: np.ndarray, boy: int) -> np.ndarray:
+    """bant.json "tophat": true: zemine göre parlak ince çizgiler (kenarsız/gölgeli, soluk sarı, düşük çözünürlüklü altyazı;
+    2027-01-01 fil videosu 384x640). Kenar şartı yok → hareketli zemindeki lekeleri pencere (sabitlik) kuralı eler."""
+    v = cv2.cvtColor(b, cv2.COLOR_BGR2HSV)[..., 2]
+    th = cv2.morphologyEx(v, cv2.MORPH_TOPHAT, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (boy, boy)))
+    return ((th > 35) & (v > 150)).astype(np.uint8)
+
+
 def calistir(v: Video) -> str:
     a = v.ayar["temizle"]
     bilgi = oku_json(v.yol("bant.json"))
     renkli = bool(bilgi.get("renkli"))
-    maske = renkli_maske if renkli else yazi_maskesi
+    tophat = bool(bilgi.get("tophat"))
+    H = v.meta()["yukseklik"]
+    th_boy = max(9, round(27 * H / 640)) | 1   # vurgulanan kelime büyüyerek (pop) çıkıyor → geniş çekirdek
+    maske = (lambda b: tophat_maske(b, th_boy)) if tophat else renkli_maske if renkli else yazi_maskesi
     bant, ar = bilgi["bant"], bilgi["araliklar"]
     yd = v.yol("yama")
     shutil.rmtree(yd, ignore_errors=True)
@@ -122,9 +133,10 @@ def calistir(v: Video) -> str:
         return "altyazı yok — temizlenecek bir şey yok"
     x1, y1, x2, y2 = bant
     azami_y = max(8, round(v.meta()["yukseklik"] * a["azami_harf"]))
-    if renkli:  # büyük puntolu altyazıda çengelli/noktalı harfler (Ş, Ç, İ) sınırı aşıyordu (uipX 40 sn "Ş", 2027-01-01)
-        azami_y = round(azami_y * 1.6)
-    satirlar = _satirlar(v, ar, bant, a, maske, azami_y)
+    if renkli or tophat:  # büyük puntolu altyazıda çengelli/noktalı harfler (Ş, Ç, İ) sınırı aşıyordu (uipX 40 sn "Ş", 2027-01-01)
+        azami_y = round(azami_y * (3 if tophat else 1.6))
+    # tam_bant: satır hesabı ikinci satırı dışarıda bırakıyorsa (fil videosu) bandın tamamı silme bölgesi
+    satirlar = (0, y2 - y1) if bilgi.get("tam_bant") else _satirlar(v, ar, bant, a, maske, azami_y)
     if not satirlar:
         yaz_json(v.yol("yama.json"), bos)
         return "aralıklarda harf boyunda sabit yazı bulunamadı — silinmedi"
@@ -132,7 +144,8 @@ def calistir(v: Video) -> str:
     yd.mkdir()
     jpeg = [cv2.IMWRITE_JPEG_QUALITY, a["jpeg_kalite"]]
     cek = np.ones((5, 5), np.uint8)
-    kalin = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (27, 27))
+    kb = max(5, round((27 if renkli else 7) * H / 1920 * (1 if renkli else 3))) | 1   # 1920de 27 · tophat 640ta 7
+    kalin = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (kb, kb))
     p = a["pencere"]
     yazilan: list[int] = []
 
@@ -140,13 +153,14 @@ def calistir(v: Video) -> str:
     toplam = np.zeros((s2 - s1, x2 - x1), np.uint8)
     son_maske: deque = deque()
 
-    def karar(i: int, b: np.ndarray, geri: np.ndarray, ileri: np.ndarray) -> None:
-        sabit = _harf_boyu(((geri | ileri) * 255).astype(np.uint8), azami_y)
+    def karar(i: int, b: np.ndarray, geri: np.ndarray, ileri: np.ndarray, kendi: np.ndarray) -> None:
+        # tophat: sabitlik şartı yok (kelime kelime büyüyerek beliren altyazı pencereye takılıyordu); o karenin maskesi
+        sabit = _harf_boyu(((kendi if tophat else (geri | ileri)) * 255).astype(np.uint8), azami_y)
         if np.count_nonzero(sabit) < a["en_az_piksel"]:
             return
         m = np.zeros(b.shape[:2], np.uint8)
         # renkli: kalın siyah kenar da silinsin (yoksa yerinde koyu leke kalıyordu)
-        m[s1:s2] = cv2.dilate(sabit, kalin) if renkli else cv2.dilate(sabit, cek, iterations=a["genisletme"])
+        m[s1:s2] = cv2.dilate(sabit, kalin) if (renkli or tophat) else cv2.dilate(sabit, cek, iterations=a["genisletme"])
         if not cv2.imwrite(str(yd / f"{i}.jpg"), cv2.inpaint(b, m, 5, cv2.INPAINT_TELEA), jpeg):
             raise Hata(f"yama yazılamadı: kare {i}")
         yazilan.append(i)
@@ -166,19 +180,19 @@ def calistir(v: Video) -> str:
         # p+1 karelik pencerede en az p karede görünen piksel "sabit" (bir karelik kodlama titremesine izin);
         # pencere dolmadan (videonun ilk kareleri) geri pencere yok sayılır, ileri pencere karar verir
         pencere_sabit = toplam >= p if len(son_maske) == p + 1 else np.zeros(m.shape, bool)
-        tampon.append((i, b, pencere_sabit))  # bu karenin GERİ penceresi; aynı değer (i-p)'nin İLERİ penceresidir
+        tampon.append((i, b, pencere_sabit, m > 0))  # bu karenin GERİ penceresi; aynı değer (i-p)'nin İLERİ penceresidir
         if len(tampon) > p:
-            j, bj, geri_j = tampon[0]
-            karar(j, bj, geri_j, pencere_sabit)
+            j, bj, geri_j, kendi_j = tampon[0]
+            karar(j, bj, geri_j, pencere_sabit, kendi_j)
             tampon.popleft()
         i += 1
     cap.release()
-    for j, bj, geri_j in tampon:  # son kareler: ileri pencere yok
-        karar(j, bj, geri_j, geri_j)
+    for j, bj, geri_j, kendi_j in tampon:  # son kareler: ileri pencere yok
+        karar(j, bj, geri_j, geri_j, kendi_j)
     if i == 0:
         raise Hata("video karesi okunamadı")
     yaz_json(v.yol("yama.json"), {"dizin": "yama", "kareler": yazilan, "kare_sayisi": i, "metinli": len(yazilan),
-                                  "satirlar": [y1 + s1, y1 + s2], "yama_izi": iz([yd]), "yontem": "renkli" if renkli else "kisa-sureli-sabit-yazi"})
+                                  "satirlar": [y1 + s1, y1 + s2], "yama_izi": iz([yd]), "yontem": "tophat" if tophat else "renkli" if renkli else "kisa-sureli-sabit-yazi"})
     return f"{i} kare · {len(yazilan)} karede yazı silindi · altyazı satırları y={y1 + s1}–{y1 + s2}"
 
 
