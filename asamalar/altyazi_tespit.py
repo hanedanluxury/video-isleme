@@ -56,7 +56,7 @@ def calistir(v: Video) -> str:
         cv2.imwrite(str(sd / f"seritler_{g // 10 + 1}.png"), np.vstack(parca))
     bilgi = {"bant": bant,
              "araliklar": [{"no": i + 1, "bas": round(a["bas"], 3), "son": round(a["son"], 3)} for i, a in enumerate(ar)]}
-    for sec in ("renkli", "tophat", "tam_bant"):  # 2027-01-01: temizle seçenekleri (elle, bant_elle.json) → bant.json
+    for sec in ("renkli", "tophat", "tam_bant", "kutu"):  # 2027-01-01: temizle seçenekleri (elle, bant_elle.json) → bant.json
         if elle and elle.get(sec):
             bilgi[sec] = True
     yaz_json(v.yol("bant.json"), bilgi)

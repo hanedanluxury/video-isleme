@@ -147,6 +147,10 @@ def calistir(v: Video) -> str:
     kb = max(5, round((27 if renkli else 7) * H / 1920 * (1 if renkli else 3))) | 1   # 1920de 27 · tophat 640ta 7
     kalin = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (kb, kb))
     p = a["pencere"]
+    # kutu (bant_elle.json "kutu": true ya da piksel payı): APLZ tilki videosu, 2027-01-01
+    kutu = bilgi.get("kutu")
+    kutu_pay = (int(kutu) if not isinstance(kutu, bool) else round(40 * H / 1920)) if kutu else 0
+    kutu_cek = cv2.getStructuringElement(cv2.MORPH_RECT, (azami_y * 3 | 1, azami_y | 1))
     yazilan: list[int] = []
 
     tampon: deque = deque()  # (kare_no, bant, maske, geri_sabit)
@@ -161,6 +165,11 @@ def calistir(v: Video) -> str:
         m = np.zeros(b.shape[:2], np.uint8)
         # renkli: kalın siyah kenar da silinsin (yoksa yerinde koyu leke kalıyordu)
         m[s1:s2] = cv2.dilate(sabit, kalin) if (renkli or tophat) else cv2.dilate(sabit, cek, iterations=a["genisletme"])
+        if kutu:  # yazının arkasındaki yarı saydam zemin kutusu: satırın dikdörtgeni (pay kadar geniş) tamamen silinir
+            birl = cv2.morphologyEx(sabit, cv2.MORPH_CLOSE, kutu_cek)
+            for c in cv2.findContours(birl, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0]:
+                x, y, w, h = cv2.boundingRect(c)
+                cv2.rectangle(m, (x - kutu_pay, s1 + y - kutu_pay), (x + w + kutu_pay, s1 + y + h + kutu_pay), 255, -1)
         if not cv2.imwrite(str(yd / f"{i}.jpg"), cv2.inpaint(b, m, 5, cv2.INPAINT_TELEA), jpeg):
             raise Hata(f"yama yazılamadı: kare {i}")
         yazilan.append(i)
