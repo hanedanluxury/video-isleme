@@ -122,6 +122,8 @@ def calistir(v: Video) -> str:
         return "altyazı yok — temizlenecek bir şey yok"
     x1, y1, x2, y2 = bant
     azami_y = max(8, round(v.meta()["yukseklik"] * a["azami_harf"]))
+    if renkli:  # büyük puntolu altyazıda çengelli/noktalı harfler (Ş, Ç, İ) sınırı aşıyordu (uipX 40 sn "Ş", 2027-01-01)
+        azami_y = round(azami_y * 1.6)
     satirlar = _satirlar(v, ar, bant, a, maske, azami_y)
     if not satirlar:
         yaz_json(v.yol("yama.json"), bos)
